@@ -10,9 +10,22 @@
 		204DBDBB3031E91600EDA0D9 /* MealPlanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MealPlanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		204DBDD03031EFD500EDA0D9 /* Exceptions for "MealPlanner" folder in "MealPlanner" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 204DBDBA3031E91600EDA0D9 /* MealPlanner */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		204DBDBD3031E91600EDA0D9 /* MealPlanner */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				204DBDD03031EFD500EDA0D9 /* Exceptions for "MealPlanner" folder in "MealPlanner" target */,
+			);
 			path = MealPlanner;
 			sourceTree = "<group>";
 		};
