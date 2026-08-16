@@ -1,6 +1,6 @@
 # 食事メニュー提案アプリ 要件定義書
 
-Version 1.2　｜　2026年8月16日
+Version 1.2　｜　2026年8月17日
 
 ---
 
@@ -21,9 +21,11 @@ Version 1.2　｜　2026年8月16日
 |---|---|
 | 形式 | iOSネイティブアプリ（Swift / WKWebView）+ シングルHTMLファイル |
 | 動作環境 | iOS 16以上 |
-| メニューDB | GitHubリポジトリ（Publicリポジトリ）にJSONファイルとして保存 |
-| DB配信 | jsDelivr CDN経由でブラウザから取得（CORS対応） |
-| DB更新 | 手動（JSONファイルを直接編集してGitHubへアップロード） |
+| GitHubリポジトリ | https://github.com/kazu-yoshida/MealPlanner（Public） |
+| メニューDB | GitHubリポジトリの `db/menu_db.json` |
+| DB配信 | jsDelivr CDN経由で取得（CORS対応） |
+| DB_URL | `https://cdn.jsdelivr.net/gh/kazu-yoshida/MealPlanner@main/db/menu_db.json` |
+| DB更新 | 手動（JSONファイルを直接編集してGitHubへプッシュ） |
 | データ保存 | WKWebView内のlocalStorage（選択履歴のみ・端末ローカル） |
 | 外部連携 | Googleカレンダー（URLスキームによる連携） |
 
@@ -31,8 +33,8 @@ Version 1.2　｜　2026年8月16日
 
 ```
 menu_db.json（手動作成・編集）
-　↓（GitHubへアップロード）
-GitHubリポジトリ（Public）
+　↓（GitHubへプッシュ）
+GitHubリポジトリ: kazu-yoshida/MealPlanner（Public）
 　↓（jsDelivr CDN経由・アプリ起動時に取得）
 iOSアプリ（WKWebView + index.html）
 　↓（選択履歴のみ）
@@ -110,7 +112,7 @@ GitHubリポジトリにJSONファイルとして保存し、jsDelivr CDN経由�
 | id | string | メニューID（連番文字列） |
 | name | string | メニュー名 |
 | category | string | カテゴリ（例: "定番の煮物", "魚料理"） |
-| season | string | 季節: "all" / "spring" / "summer" / "autumn" / "winter" |
+| season | string | "all" / "spring" / "summer" / "autumn" / "winter" |
 | image_url | string | 料理画像URL（現在は空文字） |
 | recipe_url | string | 楽天レシピページURL |
 | description | string | 一言説明 |
@@ -163,7 +165,6 @@ GitHubリポジトリにJSONファイルとして保存し、jsDelivr CDN経由�
 - Googleカレンダー OAuth連携による予定の読み取りと条件反映
 - 家族・グループでのデータ共有機能（クラウド保存）
 - 栄養バランスの考慮・表示
-- 楽天レシピAPIを使ったDB自動生成スクリプト（`scripts/update_db.py`）
 
 ---
 
@@ -175,4 +176,4 @@ GitHubリポジトリにJSONファイルとして保存し、jsDelivr CDN経由�
 - 選択履歴はlocalStorageに保存されるため、アプリの再インストールにより消える
 - 異なるデバイス間での履歴共有はできない
 - Googleカレンダー連携はURLスキームによる簡易連携のため、Googleアカウントへのログインが別途必要
-- DB更新は手動（JSONファイルの直接編集とGitHubへのプッシュ）
+- DB更新はJSONファイルの直接編集とGitHubへのプッシュによる手動対応

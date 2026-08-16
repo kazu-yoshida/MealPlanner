@@ -8,6 +8,7 @@
 - **HTMLの配置**: アプリバンドル内に同梱。WKWebViewがローカルファイルとして読み込む
 - **メニューDB**: 手動で作成・更新したJSONをGitHubに置き、jsDelivr CDN経由で取得
 - **履歴保存**: WKWebView内のlocalStorage（端末ローカル）
+- **GitHubリポジトリ**: `https://github.com/kazu-yoshida/MealPlanner`
 
 ---
 
@@ -18,15 +19,12 @@
 ├── MealPlanner/                    # Xcodeプロジェクト
 │   ├── MealPlanner.xcodeproj
 │   ├── MealPlanner/
-│   │   ├── AppDelegate.swift
-│   │   ├── SceneDelegate.swift
+│   │   ├── MealPlannerApp.swift    # アプリエントリーポイント
 │   │   ├── ViewController.swift    # WKWebViewを配置するメイン画面
 │   │   ├── Assets.xcassets/
 │   │   ├── Info.plist
-│   │   └── Web/                    # バンドルするWebコンテンツ
+│   │   └── Web/                    # バンドルするWebコンテンツ（青いフォルダ）
 │   │       └── index.html          # アプリ本体（HTML/CSS/JS）
-├── scripts/
-│   └── update_db.py                # DB更新スクリプト（手動実行）
 ├── db/
 │   └── menu_db.json                # メニューDB（手動で作成・更新）
 ├── CLAUDE.md                       # このファイル
@@ -39,7 +37,7 @@
 
 | 対象 | 技術 |
 |---|---|
-| iOSアプリ | Swift 5.9 / WKWebView / iOS 16以上 |
+| iOSアプリ | Swift / WKWebView / iOS 16以上 |
 | フロントエンド | HTML / CSS / Vanilla JavaScript（フレームワークなし） |
 | メニューDB | JSON（GitHub + jsDelivr CDN配信） |
 | 外部API | Googleカレンダー（URLスキーム） |
@@ -47,21 +45,9 @@
 
 ---
 
-## 開発タスク一覧
+## 実装済み内容
 
-以下の順で実装する。
-
----
-
-### Task 1: iOSアプリの実装（`MealPlanner/`）
-
-#### 1-1. Xcodeプロジェクトの作成
-
-- テンプレート: App（SwiftUI ではなく Storyboard）
-- バンドルID: 任意（例: `com.yourname.mealplanner`）
-- 最小iOS: 16.0
-
-#### 1-2. ViewController.swift の実装
+### ViewController.swift
 
 WKWebViewをフルスクリーンで配置し、バンドル内の`index.html`を読み込む。
 
@@ -111,7 +97,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 }
 ```
 
-#### 1-3. Info.plist の設定
+### Info.plist の設定
 
 外部ネットワーク（jsDelivr CDN）へのアクセスを許可する。
 
@@ -133,42 +119,15 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 </dict>
 ```
 
-#### 1-4. Webフォルダのバンドル設定
+### Web/index.html
 
-Xcodeで `MealPlanner/Web/` フォルダを「Create folder references」でプロジェクトに追加する（青いフォルダアイコン）。これにより `index.html` がバンドルに含まれる。
-
----
-
-### Task 2: アプリ本体の実装（`Web/index.html`）
-
-シングルHTMLファイル。HTML / CSS / JavaScript をすべて1ファイルにまとめる。
-WKWebViewで動作させるための注意点を踏まえて実装する。
-
-#### 2-1. WKWebView対応の注意点
+#### DB読み込み
 
 ```javascript
-// NG: WKWebViewでfile://スキームの場合、XHRに制限あり
-// → fetch()を使えば問題なし（iOS 16以上）
-
-// DB取得はfetch()で行う
-async function loadDB() {
-  const res = await fetch(DB_URL);
-  if (!res.ok) throw new Error("DBの取得に失敗しました");
-  return res.json();
-}
-
-// localStorage はWKWebView内で通常通り動作する
-// ただしWKWebsiteDataStore.default()を使うこと（ViewController.swiftで設定済み）
+const DB_URL = "https://cdn.jsdelivr.net/gh/kazu-yoshida/MealPlanner@main/db/menu_db.json";
 ```
 
-#### 2-2. DB読み込み
-
-```javascript
-// jsDelivr CDN URL（GitHubリポジトリ公開後に実際のURLに差し替え）
-const DB_URL = "https://cdn.jsdelivr.net/gh/{GITHUB_USER}/{REPO_NAME}@main/db/menu_db.json";
-```
-
-#### 2-3. メニュー提案ロジック
+#### メニュー提案ロジック
 
 `menu_db.json` の `season` フィールドは英語文字列（`"all"` / `"spring"` / `"summer"` / `"autumn"` / `"winter"`）。
 
@@ -212,7 +171,7 @@ function suggestMenus(allMenus, shownIds) {
 }
 ```
 
-#### 2-4. 画面構成
+#### 画面構成
 
 | 画面ID | タブ | 内容 |
 |---|---|---|
@@ -220,9 +179,7 @@ function suggestMenus(allMenus, shownIds) {
 | `#recipeView` | （タブなし・提案から遷移） | 材料・楽天リンク・献立決定・カレンダー追加ボタン |
 | `#historyView` | 履歴 | 記録済み献立の一覧（新しい順） |
 
-#### 2-5. Googleカレンダー連携
-
-外部リンクはViewController.swiftでSafari開きに制御されるため、通常のaタグで実装する。
+#### Googleカレンダー連携
 
 ```javascript
 function buildGcalUrl(menu) {
@@ -233,7 +190,7 @@ function buildGcalUrl(menu) {
 }
 ```
 
-#### 2-6. localStorageの操作
+#### localStorageの操作
 
 ```javascript
 const STORAGE_KEY = "mealHistory";
@@ -256,7 +213,7 @@ function getHistory() {
 
 ---
 
-### Task 3: デザイン仕様
+## デザイン仕様
 
 モバイルファーストのレスポンシブデザイン。iOSのSafe Area（ノッチ・Dynamic Island・ホームバー）を考慮する。
 
@@ -297,30 +254,14 @@ body {
 **タップ操作の最適化**
 
 ```css
-/* タップハイライトを無効化（iOSデフォルト挙動を抑制） */
 * { -webkit-tap-highlight-color: transparent; }
-
-/* スクロールを滑らかに */
 body { -webkit-overflow-scrolling: touch; }
-
-/* テキスト選択を無効化（アプリらしい挙動に） */
 body { -webkit-user-select: none; user-select: none; }
 ```
 
 ---
 
-### Task 4: GitHubリポジトリの設定
-
-1. GitHubにPublicリポジトリを作成
-2. `db/menu_db.json` をコミット・プッシュ
-3. `Web/index.html` の `DB_URL` を実際のjsDelivr URLに差し替える
-   - URL形式: `https://cdn.jsdelivr.net/gh/{USER}/{REPO}@main/db/menu_db.json`
-
----
-
 ## menu_db.json スキーマ
-
-現在のDBファイル（`db/menu_db.json`）のフィールド定義。
 
 ```json
 {
@@ -331,7 +272,7 @@ body { -webkit-user-select: none; user-select: none; }
       "id": "string",              // メニューID（連番文字列）
       "name": "string",            // メニュー名
       "category": "string",        // カテゴリ（例: "定番の煮物", "魚料理"）
-      "season": "string",          // 季節: "all" / "spring" / "summer" / "autumn" / "winter"
+      "season": "string",          // "all" / "spring" / "summer" / "autumn" / "winter"
       "image_url": "string",       // 料理画像URL（現在は空文字）
       "recipe_url": "string",      // 楽天レシピページURL
       "description": "string",     // 一言説明
@@ -353,12 +294,18 @@ body { -webkit-user-select: none; user-select: none; }
 | `"autumn"` | 秋 |
 | `"winter"` | 冬 |
 
+**DBの更新方法**
+
+1. `db/menu_db.json` を直接編集
+2. GitHubにプッシュ
+3. jsDelivrのキャッシュは24時間。即時反映させたい場合はコミットハッシュ指定URLを使う
+   - 例: `https://cdn.jsdelivr.net/gh/kazu-yoshida/MealPlanner@{COMMIT_HASH}/db/menu_db.json`
+
 ---
 
 ## 注意事項
 
-- **APIキーはコードに含めない**。`index.html` に外部APIキーを書かない
-- WKWebViewでlocalStorageを永続化するには`WKWebsiteDataStore.default()`を使うこと（非永続の`nonPersistent()`にしない）
-- jsDelivrのキャッシュはデフォルト24時間。DB更新後に即時反映させたい場合はコミットハッシュ指定URLを使う
-  - 例: `https://cdn.jsdelivr.net/gh/{USER}/{REPO}@{COMMIT_HASH}/db/menu_db.json`
-- DBの公開（GitHubへのJSON配置）が楽天レシピAPIの利用規約に沿っているか確認すること
+- `index.html` にAPIキーを書かない
+- WKWebViewでlocalStorageを永続化するには`WKWebsiteDataStore.default()`を使うこと
+- `MealPlanner/Web/` フォルダはXcodeで「Create folder references」（青いフォルダ）で追加すること
+- `Info.plist` をBuild PhasesのCopy Bundle Resourcesに含めないこと（重複エラーの原因）
